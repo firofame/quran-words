@@ -9,34 +9,14 @@ import { meaningChoices } from "../lib/choices";
 import { FREQUENT_WORDS } from "../lib/frequent-words";
 import { chapters, TRANSLATION_LANGUAGE } from "../lib/quran";
 import type { Position } from "../lib/quran";
-import { countWaiting, nextWord, orderNewWords, wordForm } from "../lib/review";
+import { countWaiting, nextWord } from "../lib/review";
 import type { NewWord, ReviewCards } from "../lib/review";
 import type { AyahWords } from "../lib/word-by-word";
 
-/** How many ayahs, up to the current one, count as just read. */
-const READ_AYAHS = 5;
-/** A longer ayah is too much to read for one word, so its words use their usual example instead. */
-const MAX_AYAH_WORDS = 20;
-/** Reviewing does not wait longer than this for the ayahs just read. */
-const READ_TIMEOUT_MS = 4000;
-/** Where the Quran reader lives: new words come from what is read there. */
-export const READER_URL = "https://quran.firofame.workers.dev/";
-
 type LoadWords = (position: Position) => Promise<AyahWords>;
-
-/** The words of the ayahs just read, the latest ayah first. */
-async function loadReadWords(position: Position, loadWords: LoadWords): Promise<NewWord[]> {
-	const positions = Array.from({ length: Math.min(READ_AYAHS, position.verse) }, (_, index) => ({ chapter: position.chapter, verse: position.verse - index }));
-	const loaded = await Promise.allSettled(positions.map(loadWords));
-	return loaded.flatMap(result => result.status === "fulfilled" && result.value.words.length <= MAX_AYAH_WORDS
-		? result.value.words.map(word => ({ form: wordForm(word.arabic), chapter: result.value.chapter, verse: result.value.verse, word: word.position }))
-		: []);
-}
 
 interface ReviewPageProps {
 	cards: ReviewCards;
-	/** Where the reader is, so its words are learned first; null when unknown. */
-	position: Position | null;
 	translation: string[][] | null;
 	loadWords: LoadWords;
 	audioRef: RefObject<HTMLAudioElement | null>;
@@ -48,28 +28,17 @@ interface ReviewPageProps {
 }
 
 /** The daily word review. */
-export function ReviewPage({ cards, position, translation, loadWords, audioRef, audioStatus, onPlay, onToggleAudio, onStopAudio, onGrade }: ReviewPageProps) {
-	const [newWords, setNewWords] = useState<NewWord[] | null>(null);
-	const chapter = position?.chapter ?? 0;
-	const verse = position?.verse ?? 0;
-	useEffect(() => {
-		let cancelled = false;
-		const timeout = new Promise<NewWord[]>(resolve => window.setTimeout(() => resolve([]), READ_TIMEOUT_MS));
-		const read = chapter ? Promise.race([loadReadWords({ chapter, verse }, loadWords), timeout]) : Promise.resolve([]);
-		void read.then(words => {
-			if (!cancelled) setNewWords(orderNewWords(FREQUENT_WORDS, words));
-		});
-		return () => { cancelled = true; };
-	}, [chapter, verse, loadWords]);
+export function ReviewPage({ cards, translation, loadWords, audioRef, audioStatus, onPlay, onToggleAudio, onStopAudio, onGrade }: ReviewPageProps) {
 
 	// The shown word stays until it is answered, even if a sync brings in other reviews.
 	const [current, setCurrent] = useState<NewWord | null>(null);
 	// Chosen before painting, so "Done" never flashes between two words.
 	useLayoutEffect(() => {
-		if (newWords) setCurrent(shown => shown ?? nextWord(cards, newWords, Date.now()));
-	}, [newWords, cards]);
+		// New words come most frequent first.
+		setCurrent(shown => shown ?? nextWord(cards, FREQUENT_WORDS, Date.now()));
+	}, [cards]);
 
-	const waiting = newWords ? countWaiting(cards, newWords, Date.now()) : 0;
+	const waiting = countWaiting(cards, FREQUENT_WORDS, Date.now());
 	const answer = (word: NewWord, knew: boolean) => {
 		onStopAudio();
 		onGrade(word, knew);
@@ -81,12 +50,10 @@ export function ReviewPage({ cards, position, translation, loadWords, audioRef, 
 				<h1>Words</h1>
 				{current && <span className="review-count">{`${waiting} left today`}</span>}
 			</header>
-			{!newWords && <div className="loading-state" role="status"><span className="loading-dot"></span>Opening your words…</div>}
-			{newWords && !current && (
+			{!current && (
 				<div className="page-card empty-state" role="status">
 					<h3>Done for today</h3>
 					<p>{Object.keys(cards).length} words learned so far. They will return as you start to forget them.</p>
-					<a className="primary-button" href={READER_URL}>Read the Quran</a>
 				</div>
 			)}
 			{current && (

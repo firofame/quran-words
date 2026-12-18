@@ -111,17 +111,6 @@ export function gradeWord(cards: ReviewCards, { form, chapter, verse, word }: Ne
 	return { ...cards, [form]: { chapter, verse, word, level, at, added: card?.added ?? seconds } };
 }
 
-/**
- * New words in learning order: the common words of the ayahs just read, then
- * every other common word, most frequent first.
- */
-export function orderNewWords(frequent: readonly NewWord[], read: readonly NewWord[]): NewWord[] {
-	const places = new Map<string, NewWord>();
-	for (const word of read) if (!places.has(word.form)) places.set(word.form, word);
-	const inReading = frequent.filter(word => places.has(word.form));
-	return [...inReading.map(word => places.get(word.form)!), ...frequent.filter(word => !places.has(word.form))];
-}
-
 const whole = (value: unknown, min: number, max: number): value is number =>
 	typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
 

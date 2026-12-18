@@ -10,15 +10,12 @@
 		"not_found_handling": "single-page-application"
 	},
 	/**
-	 * The reader's SYNC namespace: the reader keeps its progress and the sign-in
-	 * key there, and the cards are kept beside them under `words:`.
+	 * Secret: RESEND_API_KEY sends email sign-in codes; without it sign-in
+	 * answers 503. Set it with `wrangler secret put RESEND_API_KEY`.
+	 * KV holds the cards (`words:<hash>`), sign-in codes and the sign-in key.
 	 */
 	"kv_namespaces": [
-		{ "binding": "SYNC", "id": "fbb145f4acda48f6867636a12c77022d" }
-	],
-	/** Email sign-in is the reader's: it holds the mail key. */
-	"services": [
-		{ "binding": "READER", "service": "quran" }
+		{ "binding": "SYNC", "id": "38379f2c191c423e9b194145b4f67a26" }
 	],
 	/** Sync requests per IP per minute. */
 	"ratelimits": [

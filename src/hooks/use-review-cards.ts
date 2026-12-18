@@ -3,7 +3,7 @@ import { gradeWord, mergeReviewCards, parseReviewCards } from "../lib/review";
 import type { NewWord, ReviewCards } from "../lib/review";
 
 /** Where this device keeps the words being learned. */
-export const REVIEW_KEY = "quran-words:review:v1";
+export const REVIEW_KEY = "quran-words:review:v2";
 
 type CardStorage = Pick<Storage, "getItem" | "setItem">;
 

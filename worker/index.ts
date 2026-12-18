@@ -2,10 +2,10 @@
  * Quran Words — Cloudflare Worker.
  *
  * The app is built by Vite and served as Workers Static Assets. This script
- * answers the health check, the word sync, and passes email sign-in to the
- * reader's Worker, so one email is one account in both apps.
+ * answers the health check, email sign-in and the word sync.
  */
 
+import { handleSyncOtp } from "./sync-otp.ts";
 import { handleWords } from "./words.ts";
 
 export default {
@@ -13,8 +13,7 @@ export default {
 		const { pathname } = new URL(request.url);
 		if (pathname === "/health") return Response.json({ status: "ok", service: "quran-words" });
 		if (pathname.startsWith("/api/words/")) return handleWords(request, env);
-		// The reader's Worker holds the mail key and derives the sync code from the email.
-		if (pathname.startsWith("/api/sync/otp/")) return env.READER.fetch(request);
+		if (pathname.startsWith("/api/sync/otp/")) return handleSyncOtp(request, env);
 		return Response.json({ error: "Not found" }, { status: 404 });
 	},
 } satisfies ExportedHandler<Env>;
