@@ -29,6 +29,22 @@ export interface NewWord extends WordPlace {
 	form: string;
 }
 
+/** A word that can be learned, with the ayahs its reviews move between, as [chapter, verse, word]. */
+export interface LearnableWord extends NewWord {
+	places?: readonly (readonly [number, number, number])[];
+}
+
+/**
+ * Where a word returns: the ayah after the one it was last reviewed in, so
+ * each review meets it in a different context. Without other places it stays.
+ */
+export function nextPlace(card: WordPlace, places: LearnableWord["places"]): WordPlace {
+	if (!places?.length) return card;
+	const index = places.findIndex(([chapter, verse, word]) => chapter === card.chapter && verse === card.verse && word === card.word);
+	const [chapter, verse, word] = places[(index + 1) % places.length];
+	return { chapter, verse, word };
+}
+
 /** Every word being learned, keyed by its form (see `wordForm`). */
 export type ReviewCards = Readonly<Record<string, ReviewCard>>;
 
@@ -87,7 +103,7 @@ export function countWaiting(cards: ReviewCards, words: readonly NewWord[], now:
  * came due, longest waiting first, then new words, then the ones forgotten in
  * this sitting.
  */
-export function nextWord(cards: ReviewCards, words: readonly NewWord[], now: number): NewWord | null {
+export function nextWord(cards: ReviewCards, words: readonly LearnableWord[], now: number): NewWord | null {
 	const today = localDay(now);
 	const due = Object.entries(cards)
 		.filter(([, card]) => dueDay(card) <= today)
@@ -95,10 +111,16 @@ export function nextWord(cards: ReviewCards, words: readonly NewWord[], now: num
 		.sort((a, b) => Number(a.again) - Number(b.again)
 			|| (a.again ? 0 : dueDay(a.card) - dueDay(b.card))
 			|| a.card.at - b.card.at);
-	const place = ({ form, card }: (typeof due)[number]): NewWord => ({ form, chapter: card.chapter, verse: card.verse, word: card.word });
+	// A word that came due moves on to its next ayah; one forgotten in this sitting stays in the same ayah.
+	const placesOf = new Map(words.map(word => [word.form, word.places]));
+	const place = ({ form, card, again }: (typeof due)[number]): NewWord => {
+		const { chapter, verse, word } = again ? card : nextPlace(card, placesOf.get(form));
+		return { form, chapter, verse, word };
+	};
 	if (due[0] && !due[0].again) return place(due[0]);
 	const unseen = newWordsLeft(cards, now) > 0 ? words.find(word => !Object.hasOwn(cards, word.form)) : undefined;
-	return unseen ?? (due[0] ? place(due[0]) : null);
+	if (unseen) return { form: unseen.form, chapter: unseen.chapter, verse: unseen.verse, word: unseen.word };
+	return due[0] ? place(due[0]) : null;
 }
 
 /** Saves whether a word was recalled, or its meaning picked. */

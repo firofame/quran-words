@@ -1,12 +1,16 @@
 /**
  * Rebuilds src/lib/frequent-words.ts, the Quran's most frequent words:
  *   node scripts/build-frequent-words.ts
- * Each word is shown in a short ayah where it carries its most common meaning.
+ * Each word gets up to PLACES short ayahs where it carries its most common
+ * meaning: the first is where it is learned, the others vary its reviews.
  */
 import { writeFile } from "node:fs/promises";
 import { wordForm } from "../src/lib/review.ts";
 
 const COUNT = 500;
+const PLACES = 5;
+/** Longer ayahs are too much to read for one word. */
+const MAX_AYAH_WORDS = 20;
 
 interface ApiWord { position: number; char_type_name: string; text_uthmani: string; translation: { text: string | null } }
 interface ApiPage { verses: { verse_key: string; words: ApiWord[] }[]; pagination: { next_page: number | null } }
@@ -42,8 +46,19 @@ const rows = ranked.map(([form, occurrences]) => {
 	const common = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 	// An ayah of one or two words gives too little context.
 	const cost = ({ length }: Occurrence) => length < 4 ? 100 - length : length;
-	const [best] = occurrences.filter(({ meaning }) => meaning === common).sort((a, b) => cost(a) - cost(b));
-	return `\t["${form}", ${best.place.join(", ")}, ${JSON.stringify(best.text)}],`;
+	const sorted = occurrences.filter(({ meaning }) => meaning === common).sort((a, b) => cost(a) - cost(b));
+	const [best] = sorted;
+	// The others come from different ayahs, short enough to read for one word.
+	const verses = new Set([`${best.place[0]}:${best.place[1]}`]);
+	const places = [best.place];
+	for (const { place, length } of sorted) {
+		if (places.length >= PLACES) break;
+		const key = `${place[0]}:${place[1]}`;
+		if (length < 4 || length > MAX_AYAH_WORDS || verses.has(key)) continue;
+		verses.add(key);
+		places.push(place);
+	}
+	return `\t["${form}", ${JSON.stringify(best.text)}, ${JSON.stringify(places)}],`;
 });
 const covered = ranked.reduce((sum, [, occurrences]) => sum + occurrences.length, 0);
 
@@ -52,16 +67,18 @@ import type { NewWord } from "./review";
 
 export interface FrequentWord extends NewWord {
 	meaning: string;
+	/** Where the word is reviewed, as [chapter, verse, word]; the first is where it is learned. */
+	places: readonly (readonly [number, number, number])[];
 }
 
 /**
  * The Quran's ${COUNT} most frequent words, most frequent first, as
- * [form, chapter, verse, word, meaning there]. They make up ${Math.round(covered / total * 100)}% of all its words.
+ * [form, meaning, places with that meaning]. They make up ${Math.round(covered / total * 100)}% of all its words.
  */
-const ROWS: [form: string, chapter: number, verse: number, word: number, meaning: string][] = [
+const ROWS: [form: string, meaning: string, places: [number, number, number][]][] = [
 ${rows.join("\n")}
 ];
 
-export const FREQUENT_WORDS: readonly FrequentWord[] = ROWS.map(([form, chapter, verse, word, meaning]) => ({ form, chapter, verse, word, meaning }));
+export const FREQUENT_WORDS: readonly FrequentWord[] = ROWS.map(([form, meaning, places]) => ({ form, chapter: places[0][0], verse: places[0][1], word: places[0][2], meaning, places }));
 `);
 console.log(`${total} words, ${forms.size} forms; the top ${COUNT} cover ${(covered / total * 100).toFixed(1)}%.`);

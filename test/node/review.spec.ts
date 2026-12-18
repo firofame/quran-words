@@ -7,13 +7,14 @@ import {
 	gradeWord,
 	mergeReviewCards,
 	NEW_WORDS_PER_DAY,
+	nextPlace,
 	nextWord,
 	parseReviewCards,
 	REVIEW_GAPS,
 	sameReviewCards,
 	wordForm,
 } from "../../src/lib/review";
-import type { NewWord, ReviewCards } from "../../src/lib/review";
+import type { LearnableWord, NewWord, ReviewCards } from "../../src/lib/review";
 
 const DAY = 864e5;
 const NOW = new Date(2026, 11, 15, 12).getTime();
@@ -84,6 +85,36 @@ describe("the review schedule", () => {
 		let cards = gradeWord({}, words[0], true, NOW - 4 * DAY);
 		cards = gradeWord(cards, words[1], true, NOW - 10 * DAY);
 		expect(nextWord(cards, words, NOW)).toEqual(words[1]);
+	});
+});
+
+describe("varied ayahs", () => {
+	const places = [[2, 1, 1], [3, 5, 2], [4, 9, 3]] as const;
+	const word: LearnableWord = { form: "قُل", chapter: 2, verse: 1, word: 1, places };
+
+	it("move each review on to the word's next ayah, then round again", () => {
+		expect(nextPlace({ chapter: 2, verse: 1, word: 1 }, places)).toEqual({ chapter: 3, verse: 5, word: 2 });
+		expect(nextPlace({ chapter: 4, verse: 9, word: 3 }, places)).toEqual({ chapter: 2, verse: 1, word: 1 });
+		expect(nextPlace({ chapter: 9, verse: 9, word: 9 }, places)).toEqual({ chapter: 2, verse: 1, word: 1 });
+		expect(nextPlace({ chapter: 9, verse: 9, word: 9 }, undefined)).toEqual({ chapter: 9, verse: 9, word: 9 });
+	});
+
+	it("learn a new word in its first ayah and review it in the next", () => {
+		expect(nextWord({}, [word], NOW)).toEqual({ form: "قُل", chapter: 2, verse: 1, word: 1 });
+		const cards = gradeWord({}, { form: "قُل", chapter: 2, verse: 1, word: 1 }, true, NOW - 2 * DAY);
+		expect(nextWord(cards, [word], NOW)).toEqual({ form: "قُل", chapter: 3, verse: 5, word: 2 });
+	});
+
+	it("keep a word forgotten in this sitting in the same ayah", () => {
+		const cards = gradeWord({}, { form: "قُل", chapter: 3, verse: 5, word: 2 }, false, NOW - 1000);
+		expect(nextWord(cards, [word], NOW)).toEqual({ form: "قُل", chapter: 3, verse: 5, word: 2 });
+	});
+
+	it("of the frequent words start where they are learned and stay in real ayahs", () => {
+		for (const { form, chapter, verse, word: position, places: all } of FREQUENT_WORDS) {
+			expect(all[0], form).toEqual([chapter, verse, position]);
+			for (const [c, v] of all) expect(v >= 1 && v <= chapters[c - 1].verses, form).toBe(true);
+		}
 	});
 });
 
