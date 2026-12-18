@@ -14,12 +14,12 @@ const SHORT_SURAH_AYAHS: Record<number, number> = { 103: 3, 105: 5, 106: 4, 107:
 
 /**
  * Ayahs recited often, in salah and as duas: al-Fatiha, Ayat al-Kursi, the
- * end of al-Baqarah, the Quran's duas and the short surahs most recited in
- * salah. A word is shown in these first: the Arabic is already known, only
+ * end of al-Baqarah, Ya-Sin, the Quran's duas and the short surahs most
+ * recited in salah. A word is shown in these first: the Arabic is already known, only
  * its meaning is new, and every prayer reviews it.
  */
 const FAMILIAR = new Set([
-	...range(1, 1, 7), "2:255", "2:285", "2:286",
+	...range(1, 1, 7), "2:255", "2:285", "2:286", ...range(36, 1, 83),
 	"2:127", "2:128", "2:201", "2:250", "3:8", "3:9", "3:16", "3:53", "3:147", ...range(3, 191, 194),
 	"7:23", "7:47", "7:126", "10:85", "10:86", "14:40", "14:41", "17:24", "17:80", "18:10",
 	...range(20, 25, 28), "20:114", "21:83", "21:87", "21:89", "23:29", "23:97", "23:98", "23:109", "23:118",
