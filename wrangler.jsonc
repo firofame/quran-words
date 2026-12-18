@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "quran-words",
+	"account_id": "d2c3c656cbf2f4e32a133ab2fa3dcd5a",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-10",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"assets": {
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application"
+	},
+	/**
+	 * The reader's SYNC namespace: the reader keeps its progress and the sign-in
+	 * key there, and the cards are kept beside them under `words:`.
+	 */
+	"kv_namespaces": [
+		{ "binding": "SYNC", "id": "fbb145f4acda48f6867636a12c77022d" }
+	],
+	/** Email sign-in is the reader's: it holds the mail key. */
+	"services": [
+		{ "binding": "READER", "service": "quran" }
+	],
+	/** Sync requests per IP per minute. */
+	"ratelimits": [
+		{ "name": "SYNC_LIMITER", "namespace_id": "4303", "simple": { "limit": 30, "period": 60 } }
+	],
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true
+}

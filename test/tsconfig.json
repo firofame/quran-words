@@ -1,0 +1,10 @@
+{
+	"extends": "../tsconfig.app.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+		"types": ["node", "@cloudflare/vitest-plugin/types", "vite/client"],
+		"allowJs": true
+	},
+	"include": ["./**/*.ts", "../scripts/**/*.js"],
+	"exclude": []
+}
