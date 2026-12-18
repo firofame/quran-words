@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Notice } from "./components/Notice";
 import type { NoticeState } from "./components/Notice";
 import { ReviewPage } from "./components/ReviewPage";
+import { Icon } from "./components/Icon";
 import { SyncCard } from "./components/SyncCard";
 import { useReviewCards } from "./hooks/use-review-cards";
 import { useVerseAudio } from "./hooks/use-verse-audio";
@@ -41,6 +42,8 @@ export function App() {
 	const sync = useWordsSync(cards, merge);
 	const { audioRef, status: audioStatus, play, toggle, stop } = useVerseAudio(notify);
 
+	const [syncOpen, setSyncOpen] = useState(false);
+
 	const [translation, setTranslation] = useState<string[][] | null>(null);
 	useEffect(() => {
 		loadTranslation(TRANSLATION_FILE).then(setTranslation, error => console.warn("Unable to load the translation:", error));
@@ -62,7 +65,12 @@ export function App() {
 					onGrade={grade}
 				/>
 				<div className="secondary-page words-footer">
-					<SyncCard email={sync.email} status={sync.status} onLink={sync.link} onStop={sync.stop} />
+					<div className="sync-toggle">
+						<button type="button" className="icon-button" onClick={() => setSyncOpen(open => !open)} aria-expanded={syncOpen} aria-controls="sync-card" aria-label="Sync across devices" title="Sync across devices">
+							<Icon name="sync" />
+						</button>
+					</div>
+					{syncOpen && <div id="sync-card"><SyncCard email={sync.email} status={sync.status} onLink={sync.link} onStop={sync.stop} /></div>}
 				</div>
 			</main>
 			<audio preload="none" crossOrigin="anonymous" hidden ref={audioRef} />
