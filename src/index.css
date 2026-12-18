@@ -372,3 +372,4 @@ select option { background: var(--page); color: var(--text); }
 .review-button:hover { border-color: var(--accent); }
 .review-button-main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .words-footer { max-width: 680px; padding-top: 0; }
+.sync-toggle { display: flex; justify-content: center; margin-bottom: 12px; }
