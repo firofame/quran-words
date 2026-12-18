@@ -63,15 +63,17 @@ export function App() {
 					onToggleAudio={toggle}
 					onStopAudio={stop}
 					onGrade={grade}
-				/>
-				<div className="secondary-page words-footer">
-					<div className="sync-toggle">
+					headerAction={
 						<button type="button" className="icon-button" onClick={() => setSyncOpen(open => !open)} aria-expanded={syncOpen} aria-controls="sync-card" aria-label="Sync across devices" title="Sync across devices">
 							<Icon name="sync" />
 						</button>
+					}
+				/>
+				{syncOpen && (
+					<div className="secondary-page words-footer" id="sync-card">
+						<SyncCard email={sync.email} status={sync.status} onLink={sync.link} onStop={sync.stop} />
 					</div>
-					{syncOpen && <div id="sync-card"><SyncCard email={sync.email} status={sync.status} onLink={sync.link} onStop={sync.stop} /></div>}
-				</div>
+				)}
 			</main>
 			<audio preload="none" crossOrigin="anonymous" hidden ref={audioRef} />
 		</>
