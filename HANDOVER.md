@@ -4,7 +4,7 @@ Live at https://quran-words.firofame.workers.dev
 
 Why things are the way they are. "Decided" = the user chose or agreed. "Recommended" = the assistant's call, not objected to yet.
 
-**Goal:** learn Quranic Arabic with as little effort as possible. One user, syncs by email.
+**Goal:** understand the Quran, by learning Quranic Arabic with as little effort as possible. One user, syncs by email. This is the user's main Quran project (decided 2026-12-18): quran-reader, the old reading app, was deleted that day because the user saw vocabulary as the better long-term path to understanding. Likely next step once the deck is steady: basic grammar (verb patterns, pronoun endings), since words alone don't give full understanding.
 
 | Decision | Why |
 |---|---|
@@ -16,13 +16,13 @@ Why things are the way they are. "Decided" = the user chose or agreed. "Recommen
 | New words by frequency only (consequence of detaching) | "Words from the ayahs just read first" needed the reader's position |
 | Copied code, no shared package (recommended) | Two small apps, one user: a shared package means versioning and two builds for little gain. Copied: review, choices, frequent words, word-by-word, Mushaf fonts, word grid |
 | Only `PUT /api/words/<code>` (recommended) | Each request sends this device's cards and gets back the merge, so a missing key is never read before its first write (KV caches misses for a minute) |
-| Spaced repetition, 5 new words a day, 500 words, pick-from-four for new/forgotten words, first correct answer back next day | Carried over unchanged from the reader; reasons in quran-reader's HANDOVER |
+| Spaced repetition, 5 new words a day, 500 words, pick-from-four for new/forgotten words, first correct answer back next day | Carried over unchanged from quran-reader (now deleted). Intervals 1, 3, 7, 16, 35, 90, 180 days: recall after a gap is the best-supported way to learn; five a day keeps it short. 500 most frequent words make up about 56% of the Quran's words, about 100 days at 5 a day. New and forgotten words are picked from 4 meanings because a new word gives nothing to recall yet; after that, recalling teaches more than recognising. First correct answer returns next day, not after 3, since picking from four can be luck. Rejected: pausing new words while older ones are shaky, as no known study supports it and the user wants evidence-based techniques only. Review is its own screen: quizzing inside a verse interrupts reading and the translation gives the answer away |
 | Theme follows the system (recommended) | No settings page needed |
 
 **Traps**
 - `review.ts` and `sync.ts` are imported by the Worker: keep explicit `.ts` imports.
 - Deleting `sync-server-key` from KV changes every email's sync code: all devices lose their link to their cards.
 - Sign-in mail uses Resend's test sender, which normally reaches only the Resend account owner.
-- `src/index.css` is the reader's stylesheet; reader-only rules are still in it.
+- `src/index.css` was copied from quran-reader's stylesheet (now deleted); reader-only rules are still in it.
 
 **Not tested:** a real sign-in email, iPhone/Safari.
