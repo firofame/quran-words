@@ -44,8 +44,11 @@ export function useVerseAudio(onError: (message: string) => void) {
 			if (request === requestRef.current && sameAyah(statusRef.current, position)) applyStatus({ position, state: "playing" });
 		}).catch(error => {
 			if (request !== requestRef.current) return;
-			console.warn("Unable to play the recitation:", error);
 			applyStatus(null);
+			// A card's automatic play is blocked when no tap came first (the app
+			// opened straight to a card); the play button still works, so stay quiet.
+			if (error instanceof DOMException && error.name === "NotAllowedError") return;
+			console.warn("Unable to play the recitation:", error);
 			onError("The recitation could not be opened. Check your connection and try again.");
 		});
 	}, [applyStatus, onError]);

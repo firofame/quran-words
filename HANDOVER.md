@@ -24,5 +24,6 @@ Why things are the way they are. "Decided" = the user chose or agreed. "Recommen
 - Deleting `sync-server-key` from KV changes every email's sync code: all devices lose their link to their cards.
 - Sign-in mail uses Resend's test sender, which normally reaches only the Resend account owner.
 - `src/index.css` was copied from quran-reader's stylesheet (now deleted); reader-only rules are still in it.
+- Auto-play: a card plays its ayah by itself once loaded. When the browser blocks that (no tap yet, e.g. the app opened straight to a card), no error is shown; the play button works. Before 2026-12-18 this showed "The recitation could not be opened".
 
 **Not tested:** a real sign-in email, iPhone/Safari.
