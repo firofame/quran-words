@@ -348,7 +348,7 @@ select option { background: var(--page); color: var(--text); }
 .review-link { padding: 4px 10px; margin: -2px 0; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .review-link:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 .review-page { max-width: 680px; }
-.review-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px 12px; }
+.review-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 12px; }
 .review-heading h1 { margin: 8px 0 0; color: var(--ink); font: 400 28px/1.2 var(--serif); }
 .review-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .review-card { padding-bottom: 0; }
@@ -372,4 +372,4 @@ select option { background: var(--page); color: var(--text); }
 .review-button:hover { border-color: var(--accent); }
 .review-button-main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .words-footer { max-width: 680px; padding-top: 0; }
-.sync-toggle { display: flex; justify-content: center; margin-bottom: 12px; }
+.review-heading-end { display: flex; align-items: center; gap: 4px; }

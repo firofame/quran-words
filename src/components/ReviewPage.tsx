@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { AyahWordGrid } from "./AyahWordGrid";
 import { Icon } from "./Icon";
 import { useRecitedWord } from "../hooks/use-followed-word";
@@ -25,10 +25,12 @@ interface ReviewPageProps {
 	onToggleAudio: (position: Position) => void;
 	onStopAudio: () => void;
 	onGrade: (word: NewWord, knew: boolean) => void;
+	/** Shown at the end of the heading row. */
+	headerAction?: ReactNode;
 }
 
 /** The daily word review. */
-export function ReviewPage({ cards, translation, loadWords, audioRef, audioStatus, onPlay, onToggleAudio, onStopAudio, onGrade }: ReviewPageProps) {
+export function ReviewPage({ cards, translation, loadWords, audioRef, audioStatus, onPlay, onToggleAudio, onStopAudio, onGrade, headerAction }: ReviewPageProps) {
 
 	// The shown word stays until it is answered, even if a sync brings in other reviews.
 	const [current, setCurrent] = useState<NewWord | null>(null);
@@ -48,7 +50,10 @@ export function ReviewPage({ cards, translation, loadWords, audioRef, audioStatu
 		<section id="review-page" className="secondary-page review-page">
 			<header className="review-heading">
 				<h1>Words</h1>
-				{current && <span className="review-count">{`${waiting} left today`}</span>}
+				<div className="review-heading-end">
+					{current && <span className="review-count">{`${waiting} left today`}</span>}
+					{headerAction}
+				</div>
 			</header>
 			{!current && (
 				<div className="page-card empty-state" role="status">
