@@ -7,6 +7,9 @@ inside an ayah, with its recitation.
   yourself, then check.
 - Words return after 1, 3, 7, 16, 35, 90 and 180 days.
 - New words come most frequent first.
+- Where it can, a word is shown in ayahs often recited in salah and as duas
+  (al-Fatiha, Ayat al-Kursi, the Quran's duas, the short surahs), so only its
+  meaning is new.
 - A word is learned in one short ayah, then each review shows it in a different
   one (up to five), so the word is recalled, not the ayah.
 - Sign in with an email code to sync between devices; works without it,

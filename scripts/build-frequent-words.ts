@@ -2,12 +2,35 @@
  * Rebuilds src/lib/frequent-words.ts, the Quran's most frequent words:
  *   node scripts/build-frequent-words.ts
  * Each word gets up to PLACES short ayahs where it carries its most common
- * meaning: the first is where it is learned, the others vary its reviews.
+ * meaning, familiar ones (FAMILIAR) first: the first is where it is learned,
+ * the others vary its reviews.
  */
 import { writeFile } from "node:fs/promises";
 import { wordForm } from "../src/lib/review.ts";
 
 const COUNT = 500;
+/** Ayahs in each short surah below. */
+const SHORT_SURAH_AYAHS: Record<number, number> = { 103: 3, 105: 5, 106: 4, 107: 7, 108: 3, 109: 6, 110: 3, 111: 5, 112: 4, 113: 5, 114: 6 };
+
+/**
+ * Ayahs recited often, in salah and as duas: al-Fatiha, Ayat al-Kursi, the
+ * end of al-Baqarah, the Quran's duas and the short surahs most recited in
+ * salah. A word is shown in these first: the Arabic is already known, only
+ * its meaning is new, and every prayer reviews it.
+ */
+const FAMILIAR = new Set([
+	...range(1, 1, 7), "2:255", "2:285", "2:286",
+	"2:127", "2:128", "2:201", "2:250", "3:8", "3:9", "3:16", "3:53", "3:147", ...range(3, 191, 194),
+	"7:23", "7:47", "7:126", "10:85", "10:86", "14:40", "14:41", "17:24", "17:80", "18:10",
+	...range(20, 25, 28), "20:114", "21:83", "21:87", "21:89", "23:29", "23:97", "23:98", "23:109", "23:118",
+	"25:65", "25:66", "25:74", ...range(26, 83, 85), "27:19", "28:16", "28:24", ...range(40, 7, 9),
+	"46:15", "59:10", "60:5", "66:8", "71:28",
+	...[103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114].flatMap(chapter => range(chapter, 1, SHORT_SURAH_AYAHS[chapter])),
+]);
+
+function range(chapter: number, from: number, to: number): string[] {
+	return Array.from({ length: to - from + 1 }, (_, index) => `${chapter}:${from + index}`);
+}
 const PLACES = 5;
 /** Longer ayahs are too much to read for one word. */
 const MAX_AYAH_WORDS = 20;
@@ -44,20 +67,23 @@ const rows = ranked.map(([form, occurrences]) => {
 	const counts = new Map<string, number>();
 	for (const { meaning } of occurrences) if (meaning) counts.set(meaning, (counts.get(meaning) ?? 0) + 1);
 	const common = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-	// An ayah of one or two words gives too little context.
-	const cost = ({ length }: Occurrence) => length < 4 ? 100 - length : length;
+	// An ayah of one or two words gives too little context, unless it is already known by heart.
+	const cost = ({ place, length }: Occurrence) => FAMILIAR.has(`${place[0]}:${place[1]}`) ? length - 1000 : length < 4 ? 100 - length : length;
 	const sorted = occurrences.filter(({ meaning }) => meaning === common).sort((a, b) => cost(a) - cost(b));
-	const [best] = sorted;
-	// The others come from different ayahs, short enough to read for one word.
-	const verses = new Set([`${best.place[0]}:${best.place[1]}`]);
-	const places = [best.place];
-	for (const { place, length } of sorted) {
-		if (places.length >= PLACES) break;
+	// Familiar ayahs first, then short ones, each ayah once.
+	const verses = new Set<string>();
+	const chosen: Occurrence[] = [];
+	for (const occurrence of sorted) {
+		if (chosen.length >= PLACES) break;
+		const { place, length } = occurrence;
 		const key = `${place[0]}:${place[1]}`;
-		if (length < 4 || length > MAX_AYAH_WORDS || verses.has(key)) continue;
+		const familiar = FAMILIAR.has(key);
+		if (verses.has(key) || (!familiar && chosen.length > 0 && (length < 4 || length > MAX_AYAH_WORDS))) continue;
 		verses.add(key);
-		places.push(place);
+		chosen.push(occurrence);
 	}
+	const best = chosen[0];
+	const places = chosen.map(({ place }) => place);
 	return `\t["${form}", ${JSON.stringify(best.text)}, ${JSON.stringify(places)}],`;
 });
 const covered = ranked.reduce((sum, [, occurrences]) => sum + occurrences.length, 0);
