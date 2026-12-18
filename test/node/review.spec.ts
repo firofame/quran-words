@@ -8,7 +8,6 @@ import {
 	mergeReviewCards,
 	NEW_WORDS_PER_DAY,
 	nextWord,
-	orderNewWords,
 	parseReviewCards,
 	REVIEW_GAPS,
 	sameReviewCards,
@@ -85,13 +84,6 @@ describe("the review schedule", () => {
 		let cards = gradeWord({}, words[0], true, NOW - 4 * DAY);
 		cards = gradeWord(cards, words[1], true, NOW - 10 * DAY);
 		expect(nextWord(cards, words, NOW)).toEqual(words[1]);
-	});
-
-	it("learns common words from the ayahs just read first, in those ayahs", () => {
-		const read = [{ ...words[3], chapter: 18, verse: 10, word: 4 }, { form: "نَادِر", chapter: 18, verse: 10, word: 5 }];
-		const order = orderNewWords(words, read);
-		expect(order[0]).toEqual(read[0]);
-		expect(order.slice(1)).toEqual(words.filter(word => word !== words[3]));
 	});
 });
 

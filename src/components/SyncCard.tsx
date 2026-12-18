@@ -45,7 +45,7 @@ async function postOtp(path: string, body: Record<string, string>): Promise<OtpR
 	return { status: response.status, error, code };
 }
 
-/** Opt-in sync of the words between devices, through the same email sign-in as the reader. */
+/** Opt-in sync of the words between devices, through email sign-in. */
 export function SyncCard({ email, status, onLink, onStop }: SyncCardProps) {
 	const [enteredEmail, setEnteredEmail] = useState("");
 	const [otp, setOtp] = useState("");
@@ -126,13 +126,13 @@ export function SyncCard({ email, status, onLink, onStop }: SyncCardProps) {
 		<section id="sync-settings" className="page-card">
 			<div className="card-heading-row">
 				<div>
-					<h2>Sync with the reader</h2>
-					<p>Sign in with the email you use in the Quran reader: your words follow you to every device, and new words come from the ayahs you just read. Nothing leaves this device until you turn this on.</p>
+					<h2>Sync across devices</h2>
+					<p>Keep your words the same on every device. Nothing leaves this device until you turn this on.</p>
 				</div>
 			</div>
 			{email ? (
 				<div className="sync-body">
-					<p className="muted-copy">Syncing with {email}. New words come from the ayahs you just read in the reader.</p>
+					<p className="muted-copy">Syncing with {email}. The same email gives you the same words on every device.</p>
 					<div className="sync-row">
 						<span className="sync-status" data-status={status} role="status">{STATUS_TEXT[status]}</span>
 						<button type="button" className="text-button" onClick={onStop}>Stop syncing</button>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Notice } from "./components/Notice";
 import type { NoticeState } from "./components/Notice";
-import { READER_URL, ReviewPage } from "./components/ReviewPage";
+import { ReviewPage } from "./components/ReviewPage";
 import { SyncCard } from "./components/SyncCard";
 import { useReviewCards } from "./hooks/use-review-cards";
 import { useVerseAudio } from "./hooks/use-verse-audio";
@@ -50,23 +50,19 @@ export function App() {
 		<>
 			<Notice notice={notice} />
 			<main id="main">
-				{sync.settled
-					? <ReviewPage
-						cards={cards}
-						position={sync.reading}
-						translation={translation}
-						loadWords={wordRepository.load}
-						audioRef={audioRef}
-						audioStatus={audioStatus}
-						onPlay={play}
-						onToggleAudio={toggle}
-						onStopAudio={stop}
-						onGrade={grade}
-					/>
-					: <div className="loading-state" role="status"><span className="loading-dot"></span>Opening your words…</div>}
+				<ReviewPage
+					cards={cards}
+					translation={translation}
+					loadWords={wordRepository.load}
+					audioRef={audioRef}
+					audioStatus={audioStatus}
+					onPlay={play}
+					onToggleAudio={toggle}
+					onStopAudio={stop}
+					onGrade={grade}
+				/>
 				<div className="secondary-page words-footer">
 					<SyncCard email={sync.email} status={sync.status} onLink={sync.link} onStop={sync.stop} />
-					<p className="muted-copy"><a href={READER_URL}>Open the Quran reader</a></p>
 				</div>
 			</main>
 			<audio preload="none" crossOrigin="anonymous" hidden ref={audioRef} />
