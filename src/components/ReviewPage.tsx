@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { AyahWordGrid } from "./AyahWordGrid";
 import { Icon } from "./Icon";
@@ -34,11 +34,20 @@ export function ReviewPage({ cards, translation, loadWords, audioRef, audioStatu
 
 	// The shown word stays until it is answered, even if a sync brings in other reviews.
 	const [current, setCurrent] = useState<NewWord | null>(null);
-	// Chosen before painting, so "Done" never flashes between two words.
-	useLayoutEffect(() => {
+	const showNext = useCallback(() => {
 		// New words come most frequent first.
 		setCurrent(shown => shown ?? nextWord(cards, FREQUENT_WORDS, Date.now()));
 	}, [cards]);
+	// Chosen before painting, so "Done" never flashes between two words.
+	useLayoutEffect(showNext, [showNext]);
+	// An app left open on "Done for today" has new words when it is opened again on a later day.
+	useEffect(() => {
+		const onVisibilityChange = () => {
+			if (document.visibilityState === "visible") showNext();
+		};
+		document.addEventListener("visibilitychange", onVisibilityChange);
+		return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+	}, [showNext]);
 
 	const waiting = countWaiting(cards, FREQUENT_WORDS, Date.now());
 	const answer = (word: NewWord, knew: boolean) => {
